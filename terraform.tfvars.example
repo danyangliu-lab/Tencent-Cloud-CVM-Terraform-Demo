@@ -1,0 +1,155 @@
+# =============================================================================
+# Terraform 变量值示例文件
+# 使用方法: 复制此文件为 terraform.tfvars，然后填入实际值
+# cp terraform.tfvars.example terraform.tfvars
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 腾讯云认证信息 (必填)
+# 获取方式: 腾讯云控制台 -> 访问管理 -> 访问密钥 -> API密钥管理
+# -----------------------------------------------------------------------------
+secret_id  = "您的SecretId"
+secret_key = "您的SecretKey"
+
+# -----------------------------------------------------------------------------
+# 地域配置
+# 可选值: ap-guangzhou, ap-shanghai, ap-beijing, ap-chengdu, ap-chongqing,
+#        ap-nanjing, ap-hongkong, ap-singapore, ap-bangkok, ap-tokyo 等
+# -----------------------------------------------------------------------------
+region = "ap-singapore"
+
+# -----------------------------------------------------------------------------
+# 项目基础配置
+# -----------------------------------------------------------------------------
+project_name = "tf-demo"
+project_id   = 0  # 0 表示默认项目
+
+# 通用标签
+common_tags = {
+  Environment = "Demo"
+  ManagedBy   = "Terraform"
+  Project     = "CVM-Demo"
+  Owner       = "Danyangliu"
+}
+
+# -----------------------------------------------------------------------------
+# VPC 网络配置
+# -----------------------------------------------------------------------------
+vpc_cidr = "10.0.0.0/16"
+
+# 子网网段列表 (每个可用区一个子网，使用多可用区时需要配置多个)
+subnet_cidrs = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+
+# -----------------------------------------------------------------------------
+# 可用区配置 (批量创建时的可用区分配策略)
+# -----------------------------------------------------------------------------
+# 可用区分配模式:
+#   - single:      所有实例在同一个可用区 (默认)
+#   - round_robin: 轮询分布到多个可用区
+#   - random:      随机分布到多个可用区
+#   - specified:   使用指定的可用区列表
+availability_zone_mode = "single"
+
+# 指定可用区列表 (仅当 availability_zone_mode = "specified" 时使用)
+# 留空则使用该地域所有可用区
+# 示例 (新加坡): ["ap-singapore-1", "ap-singapore-2", "ap-singapore-3"]
+# 示例 (广州): ["ap-guangzhou-3", "ap-guangzhou-4", "ap-guangzhou-6"]
+specified_availability_zones = []
+
+# -----------------------------------------------------------------------------
+# CVM 实例配置
+# -----------------------------------------------------------------------------
+# 实例数量 (支持批量创建，范围 1-100)
+instance_count = 1
+
+# 操作系统: centos 或 ubuntu
+os_type = "centos"
+
+# 实例规格族 (常用: S5-标准型, SA2-标准型AMD, S6-标准型第六代)
+instance_family = "S5"
+
+# CPU 和内存配置
+cpu_core_count = 2
+memory_size    = 4
+
+# 计费模式: POSTPAID_BY_HOUR(按量计费) 或 PREPAID(包年包月)
+instance_charge_type = "POSTPAID_BY_HOUR"
+
+# 包年包月配置 (仅当 instance_charge_type = "PREPAID" 时有效)
+# prepaid_period     = 1
+# prepaid_renew_flag = "NOTIFY_AND_MANUAL_RENEW"
+
+# 主机名
+hostname = "demo-cvm"
+
+# -----------------------------------------------------------------------------
+# 系统盘配置
+# 类型: CLOUD_PREMIUM(高性能), CLOUD_SSD(SSD), CLOUD_BSSD(通用SSD), CLOUD_HSSD(增强SSD)
+# -----------------------------------------------------------------------------
+system_disk_type = "CLOUD_PREMIUM"
+system_disk_size = 50
+
+# -----------------------------------------------------------------------------
+# 数据盘配置 (可选)
+# -----------------------------------------------------------------------------
+create_data_disk  = false
+data_disk_type    = "CLOUD_PREMIUM"
+data_disk_size    = 100
+data_disk_encrypt = false
+
+# -----------------------------------------------------------------------------
+# 网络配置
+# -----------------------------------------------------------------------------
+# 是否分配公网 IP
+allocate_public_ip = true
+
+# 公网带宽 (Mbps)
+internet_max_bandwidth_out = 10
+
+# 网络计费: TRAFFIC_POSTPAID_BY_HOUR(按流量) 或 BANDWIDTH_POSTPAID_BY_HOUR(按带宽)
+internet_charge_type = "TRAFFIC_POSTPAID_BY_HOUR"
+
+# -----------------------------------------------------------------------------
+# 弹性公网 IP 配置 (可选)
+# 注意: 如果使用 EIP，建议将 allocate_public_ip 设为 false
+# -----------------------------------------------------------------------------
+create_eip               = false
+eip_internet_charge_type = "TRAFFIC_POSTPAID_BY_HOUR"
+eip_bandwidth            = 10
+
+# -----------------------------------------------------------------------------
+# SSH 密钥配置 (二选一: 密钥或密码)
+# -----------------------------------------------------------------------------
+# 方式一: 使用 SSH 密钥
+create_key_pair = false
+ssh_public_key  = ""
+# ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAA... your-email@example.com"
+
+# 方式二: 使用密码
+instance_password = "YourPassword@123"  # 密码需符合腾讯云要求: 8-30位，包含大小写字母和数字
+
+# -----------------------------------------------------------------------------
+# 定时快照策略 (可选)
+# -----------------------------------------------------------------------------
+create_snapshot_policy   = false
+snapshot_repeat_weekdays = [1, 4]  # 周一和周四
+snapshot_repeat_hours    = [2]    # 凌晨2点
+snapshot_retention_days  = 7      # 保留7天
+
+# -----------------------------------------------------------------------------
+# 安全与监控配置
+# -----------------------------------------------------------------------------
+disable_security_service = false  # 建议保持启用
+disable_monitor_service  = false  # 建议保持启用
+
+# -----------------------------------------------------------------------------
+# 用户自定义初始化脚本 (可选)
+# 支持 shell 脚本或 cloud-init 配置
+# -----------------------------------------------------------------------------
+# user_data = <<-EOF
+# #!/bin/bash
+# echo "Custom initialization script"
+# yum install -y nginx
+# systemctl enable nginx
+# systemctl start nginx
+# EOF

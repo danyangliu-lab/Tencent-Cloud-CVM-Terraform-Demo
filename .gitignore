@@ -1,0 +1,39 @@
+# Terraform 状态文件
+*.tfstate
+*.tfstate.*
+
+# Terraform 目录
+.terraform/
+.terraform.lock.hcl
+
+# 敏感配置文件 (包含密钥)
+terraform.tfvars
+*.auto.tfvars
+
+# 崩溃日志
+crash.log
+crash.*.log
+
+# 覆盖文件 (用于本地开发)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI 配置
+.terraformrc
+terraform.rc
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE 文件
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 备份文件
+*.bak
+*.backup
