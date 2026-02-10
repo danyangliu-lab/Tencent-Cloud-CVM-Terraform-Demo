@@ -1,31 +1,29 @@
-# Tencent Cloud CVM Demo - Terraform Project | 腾讯云 CVM 演示 Terraform 项目
+# Tencent Cloud CVM Demo - Terraform Project
 
 This project uses Terraform to automate the deployment of Tencent Cloud CVM instances and related resources, supporting **batch creation** and **multi-AZ deployment**. It is ideal for customer demos and learning Tencent Cloud Infrastructure as Code (IaC) best practices.
 
-本项目使用 Terraform 自动化部署腾讯云 CVM 云服务器及相关资源，支持**批量创建**和**多可用区部署**，适用于客户演示和学习腾讯云基础设施即代码(IaC)的最佳实践。
+## 📋 Features
 
-## 📋 Features | 功能特性
-
-| Feature / 功能 | Description / 描述 | Options / 支持选项 |
-|------|------|----------|
-| ✅ Batch Creation / 批量创建 | Create multiple CVM instances at once / 一次创建多台 CVM 实例 | 1-100 |
-| ✅ Multi-AZ / 多可用区 | Cross-AZ deployment / 支持跨可用区部署 | single / round_robin / random / specified |
-| ✅ VPC Network / VPC 网络 | Auto-create VPC and subnets / 自动创建 VPC 和子网 | Custom CIDR / 自定义网段 |
-| ✅ Security Group / 安全组 | Pre-configured port rules / 预配置常用端口规则 | SSH / HTTP / HTTPS / ICMP |
-| ✅ Multi-OS / 多操作系统 | Mainstream Linux distributions / 支持主流 Linux 发行版 | CentOS 7.9 / Ubuntu 22.04 |
-| ✅ Flexible Billing / 灵活计费 | Multiple billing modes / 支持多种计费模式 | Pay-as-you-go / Subscription |
-| ✅ System Disk / 系统盘 | Configurable disk type and size / 可配置磁盘类型和大小 | Premium / SSD / Enhanced SSD |
-| ✅ Data Disk / 数据盘 | Optional creation with auto-attach / 可选创建并自动挂载 | Encryption supported / 支持加密 |
-| ✅ Public Access / 公网访问 | Multiple public network access methods / 支持多种公网接入方式 | Instance IP / Elastic IP |
-| ✅ Login Method / 登录方式 | Multiple authentication methods / 支持多种登录认证 | SSH Key / Password |
-| ✅ Snapshot Policy / 快照策略 | Optional scheduled backup / 可选配置定时备份 | Custom schedule / 自定义周期 |
-| ✅ Cloud-Init | Custom init scripts / 支持自定义初始化脚本 | Shell / Cloud-Config |
+| Feature | Description | Options |
+|---------|-------------|---------|
+| ✅ Batch Creation | Create multiple CVM instances at once | 1-100 instances |
+| ✅ Multi-AZ | Cross-availability-zone deployment | single / round_robin / random / specified |
+| ✅ VPC Network | Auto-create VPC and subnets | Custom CIDR |
+| ✅ Security Group | Pre-configured port rules | SSH / HTTP / HTTPS / ICMP |
+| ✅ Multi-OS | Mainstream Linux distributions | CentOS 7.9 / Ubuntu 22.04 |
+| ✅ Flexible Billing | Multiple billing modes | Pay-as-you-go / Subscription |
+| ✅ System Disk | Configurable disk type and size | Premium / SSD / Enhanced SSD |
+| ✅ Data Disk | Optional creation with auto-attach | Encryption supported |
+| ✅ Public Access | Multiple public network access methods | Instance IP / Elastic IP |
+| ✅ Login Method | Multiple authentication methods | SSH Key / Password |
+| ✅ Snapshot Policy | Optional scheduled backup | Custom schedule and retention |
+| ✅ Cloud-Init | Custom initialization scripts | Shell / Cloud-Config |
 
 ---
 
-## 🏗 Architecture | 架构设计
+## 🏗 Architecture
 
-### Architecture Diagram | 整体架构图
+### Architecture Diagram
 
 ```
 ╔══════════════════════════════════════════════════════════════════════════════════════════╗
@@ -33,20 +31,16 @@ This project uses Terraform to automate the deployment of Tencent Cloud CVM inst
 ║                         Tencent Cloud Region: ap-singapore                               ║
 ║                                                                                          ║
 ║  ┌────────────────────────────────────────────────────────────────────────────────────┐  ║
-║  │                                                                                    │  ║
 ║  │                              VPC: 10.0.0.0/16                                      │  ║
 ║  │                                                                                    │  ║
 ║  │  ┌────────────────────────────────────────────────────────────────────────────┐   │  ║
 ║  │  │                           Availability Zones                                │   │  ║
 ║  │  │                                                                            │   │  ║
 ║  │  │   ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐      │   │  ║
-║  │  │   │                  │   │                  │   │                  │      │   │  ║
 ║  │  │   │   ap-singapore-1 │   │   ap-singapore-2 │   │   ap-singapore-3 │      │   │  ║
-║  │  │   │                  │   │                  │   │                  │      │   │  ║
 ║  │  │   │  ┌────────────┐  │   │  ┌────────────┐  │   │  ┌────────────┐  │      │   │  ║
 ║  │  │   │  │   Subnet   │  │   │  │   Subnet   │  │   │  │   Subnet   │  │      │   │  ║
 ║  │  │   │  │ 10.0.1.0/24│  │   │  │ 10.0.2.0/24│  │   │  │ 10.0.3.0/24│  │      │   │  ║
-║  │  │   │  │            │  │   │  │            │  │   │  │            │  │      │   │  ║
 ║  │  │   │  │ ┌────────┐ │  │   │  │ ┌────────┐ │  │   │  │ ┌────────┐ │  │      │   │  ║
 ║  │  │   │  │ │ CVM-1  │ │  │   │  │ │ CVM-2  │ │  │   │  │ │ CVM-3  │ │  │      │   │  ║
 ║  │  │   │  │ │ SYS+DAT│ │  │   │  │ │ SYS+DAT│ │  │   │  │ │ SYS+DAT│ │  │      │   │  ║
@@ -78,12 +72,12 @@ This project uses Terraform to automate the deployment of Tencent Cloud CVM inst
     └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Resource Dependency Diagram | 资源依赖关系图
+### Resource Dependency Diagram
 
 ```
                               ┌─────────────────────┐
                               │  terraform.tfvars   │
-                              │  (Config Input)     │
+                              │   (Config Input)    │
                               └──────────┬──────────┘
                                          │
                                          ▼
@@ -108,15 +102,14 @@ This project uses Terraform to automate the deployment of Tencent Cloud CVM inst
                                                          ▼
                                               ┌─────────────────────┐
                                               │    outputs.tf       │
-                                              │   (Result Output)   │
+                                              │  (Result Output)    │
                                               └─────────────────────┘
 ```
 
-### AZ Allocation Diagram (round_robin mode) | 可用区分配示意图
+### AZ Allocation Diagram (round_robin mode)
 
 ```
   6 Instances × 3 AZs = Round-Robin Allocation
-  6 台实例 × 3 个可用区 = 轮询分配
 
   Instance    Index    Calc (i % 3)    Result
   ─────────  ──────   ─────────────   ────────────────────
@@ -127,59 +120,70 @@ This project uses Terraform to automate the deployment of Tencent Cloud CVM inst
   CVM-5        4        4 % 3 = 1     ──────►  ap-singapore-2
   CVM-6        5        5 % 3 = 2     ──────►  ap-singapore-3
 
-  Final Distribution / 最终分布:
-  ap-singapore-1: CVM-1, CVM-4  (2 instances / 2 台)
-  ap-singapore-2: CVM-2, CVM-5  (2 instances / 2 台)
-  ap-singapore-3: CVM-3, CVM-6  (2 instances / 2 台)
+  Final Distribution:
+  ap-singapore-1: CVM-1, CVM-4  (2 instances)
+  ap-singapore-2: CVM-2, CVM-5  (2 instances)
+  ap-singapore-3: CVM-3, CVM-6  (2 instances)
 ```
 
 ---
 
-## 📁 File Structure | 文件结构
+## 📁 File Structure
 
 ```
 .
-├── main.tf                    # Main config - all cloud resources / 主配置文件 - 定义所有云资源
-├── variables.tf               # Variable definitions / 变量定义 - 所有可配置参数
-├── outputs.tf                 # Output definitions / 输出定义 - 执行后显示的信息
-├── terraform.tfvars.example   # Config template / 变量示例 - 复制后填入实际值
-├── .gitignore                 # Git ignore - protect sensitive data / Git忽略 - 保护敏感信息
-└── README.md                  # Documentation / 说明文档
+├── main.tf                    # Main config - defines all cloud resources
+├── variables.tf               # Variable definitions - all configurable parameters
+├── outputs.tf                 # Output definitions - info displayed after execution
+├── terraform.tfvars.example   # Config template - copy and fill in actual values
+├── .gitignore                 # Git ignore - protects sensitive data
+└── README.md                  # Documentation
 ```
 
 ---
 
-## 🔧 Core Code Logic | 核心代码逻辑详解
+## 🔧 Core Code Logic
 
-### 1. AZ Allocation Algorithm | 可用区分配算法
+### 1. AZ Allocation Algorithm
 
 ```hcl
 locals {
-  # Get all availability zones / 获取所有可用区
+  # Get all availability zones
   all_zones = data.tencentcloud_availability_zones_by_product.zones.zones[*].name
   # e.g.: ["ap-singapore-1", "ap-singapore-2", "ap-singapore-3"]
   
-  # Determine effective zone list / 确定使用的可用区列表
+  # Determine effective zone list
   effective_zones = length(var.specified_availability_zones) > 0 
-    ? var.specified_availability_zones  # Use user-specified / 使用用户指定的
-    : local.all_zones                   # Use all zones / 使用所有可用区
+    ? var.specified_availability_zones  # Use user-specified list
+    : local.all_zones                   # Use all available zones
   
-  # Assign AZ for each instance / 为每个实例分配可用区
+  # Assign AZ for each instance
   instance_zones = [
     for i in range(var.instance_count) : 
     var.availability_zone_mode == "single" 
-      ? local.effective_zones[0]                           # Single AZ: use first / 单可用区: 都用第一个
-      : local.effective_zones[i % local.zone_count]        # Round-robin: modulo / 轮询: 取模分配
+      ? local.effective_zones[0]                           # Single AZ: always use first
+      : local.effective_zones[i % local.zone_count]        # Round-robin: modulo allocation
   ]
 }
 ```
 
-### 2. Dynamic Subnet Creation | 动态子网创建
+**Allocation example** (6 instances, 3 AZs, round_robin mode):
+
+| Instance | Formula | Result |
+|----------|---------|--------|
+| CVM-1 | 0 % 3 = 0 | ap-singapore-1 |
+| CVM-2 | 1 % 3 = 1 | ap-singapore-2 |
+| CVM-3 | 2 % 3 = 2 | ap-singapore-3 |
+| CVM-4 | 3 % 3 = 0 | ap-singapore-1 |
+| CVM-5 | 4 % 3 = 1 | ap-singapore-2 |
+| CVM-6 | 5 % 3 = 2 | ap-singapore-3 |
+
+### 2. Dynamic Subnet Creation
 
 ```hcl
-# Only create subnets for actually used AZs / 只为实际使用的可用区创建子网
+# Only create subnets for actually used AZs
 resource "tencentcloud_subnet" "demo_subnet" {
-  for_each          = toset(local.used_zones)  # Iterate used AZs / 遍历使用的可用区
+  for_each          = toset(local.used_zones)
   name              = "${var.project_name}-subnet-${each.value}"
   vpc_id            = tencentcloud_vpc.demo_vpc.id
   cidr_block        = var.subnet_cidrs[local.zone_to_subnet_index[each.value]]
@@ -187,59 +191,63 @@ resource "tencentcloud_subnet" "demo_subnet" {
 }
 ```
 
-**Logic / 逻辑说明**:
-- Uses `for_each` instead of `count`, keyed by AZ name / 使用 `for_each` 而非 `count`，以可用区名称为键
-- Only creates subnets that are actually needed / 只创建实际需要的子网，避免资源浪费
-- Each subnet is bound to its corresponding AZ / 每个子网绑定到对应的可用区
+**Logic**:
+- Uses `for_each` instead of `count`, keyed by AZ name
+- Only creates subnets that are actually needed, avoiding resource waste
+- Each subnet is bound to its corresponding AZ
 
-### 3. Batch Instance Creation with AZ Binding | 批量实例创建与可用区绑定
+### 3. Batch Instance Creation with AZ Binding
 
 ```hcl
 resource "tencentcloud_instance" "demo_cvm" {
   count             = var.instance_count
   instance_name     = "${var.project_name}-cvm-${count.index + 1}"
   
-  # Use pre-computed AZ / 使用预计算的可用区
+  # Use pre-computed AZ
   availability_zone = local.instance_zones[count.index]
   
-  # Dynamically get instance type for the corresponding AZ / 动态获取对应可用区的实例规格
+  # Dynamically get instance type for the corresponding AZ
   instance_type     = data.tencentcloud_instance_types.recommended[
     local.instance_zones[count.index]
   ].instance_types.0.instance_type
   
-  # Use subnet in the corresponding AZ / 使用对应可用区的子网
+  # Use subnet in the corresponding AZ
   subnet_id         = tencentcloud_subnet.demo_subnet[
     local.instance_zones[count.index]
   ].id
 }
 ```
 
-### 4. Conditional Resource Creation | 条件创建资源
+**Key points**:
+- `count.index` serves as each instance's unique identifier
+- AZ is retrieved via `local.instance_zones[count.index]`
+- Instance type and subnet are dynamically selected based on AZ
+
+### 4. Conditional Resource Creation
 
 ```hcl
-# Data disk - only when create_data_disk = true / 数据盘 - 仅当 create_data_disk = true 时创建
+# Data disk - only created when create_data_disk = true
 resource "tencentcloud_cbs_storage" "demo_data_disk" {
   count = var.create_data_disk ? var.instance_count : 0
 }
 
-# EIP - only when create_eip = true / EIP - 仅当 create_eip = true 时创建
+# EIP - only created when create_eip = true
 resource "tencentcloud_eip" "demo_eip" {
   count = var.create_eip ? var.instance_count : 0
 }
 
-# SSH Key Pair - only when create_key_pair = true / SSH密钥对 - 仅当 create_key_pair = true 时创建
+# SSH Key Pair - only created when create_key_pair = true
 resource "tencentcloud_key_pair" "demo_key" {
   count = var.create_key_pair ? 1 : 0
 }
 ```
 
-### 5. Security Group Rules | 安全组规则配置
+### 5. Security Group Rules
 
 ```hcl
 resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
   security_group_id = tencentcloud_security_group.demo_sg.id
 
-  # Ingress rules - structured config / 入站规则 - 结构化配置
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -250,7 +258,6 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
   
   ingress { ... }  # HTTP:80, HTTPS:443, ICMP, 8080-8090
   
-  # Egress - allow all outbound / 出站规则 - 允许所有出站
   egress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -262,43 +269,43 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
 
 ---
 
-## 🚀 Quick Start | 快速开始
+## 🚀 Quick Start
 
-### 1. Prerequisites | 前置条件
+### 1. Prerequisites
 
-- Install [Terraform](https://www.terraform.io/downloads.html) (>= 1.0.0) / 安装 Terraform
-- Tencent Cloud account with [API Keys](https://console.cloud.tencent.com/cam/capi) / 腾讯云账号和 API 密钥
+- Install [Terraform](https://www.terraform.io/downloads.html) (>= 1.0.0)
+- Tencent Cloud account with [API Keys](https://console.cloud.tencent.com/cam/capi)
 
-### 2. Configure Variables | 配置变量
+### 2. Configure Variables
 
 ```bash
-# Copy the example config / 复制示例配置文件
+# Copy the example config file
 cp terraform.tfvars.example terraform.tfvars
 
-# Edit and fill in your SecretId and SecretKey / 编辑配置文件，填入密钥
+# Edit and fill in your SecretId and SecretKey
 vim terraform.tfvars
 ```
 
-### 3. Execution Flow | 执行流程
+### 3. Execution Flow
 
 ```bash
-# Step 1: Initialize - download Provider plugin / 初始化 - 下载 Provider 插件
+# Step 1: Initialize - download Provider plugin
 terraform init
 
-# Step 2: Preview - review resources to be created (recommended) / 预览 - 查看将要创建的资源
+# Step 2: Preview - review resources to be created (recommended)
 terraform plan
 
-# Step 3: Apply - create resources / 应用 - 创建资源
+# Step 3: Apply - create resources
 terraform apply
 
-# Step 4: View outputs / 查看输出
+# Step 4: View outputs
 terraform output quick_view
 
-# Step 5: Destroy resources (after demo) / 销毁资源（演示完成后）
+# Step 5: Destroy resources (after demo)
 terraform destroy
 ```
 
-### Execution Flow Diagram | 执行流程图
+### Execution Flow Diagram
 
 ```
 terraform init
@@ -308,8 +315,6 @@ terraform init
 │  Download Tencent Cloud Provider     │
 │  Create .terraform directory         │
 │  Generate .terraform.lock.hcl        │
-│  下载腾讯云 Provider 插件              │
-│  创建 .terraform 目录                 │
 └──────────────────────────────────────┘
      │
      ▼
@@ -349,72 +354,72 @@ terraform destroy
 
 ---
 
-## ⚙️ Configuration Guide | 配置说明
+## ⚙️ Configuration Guide
 
-### Authentication | 认证配置
+### Authentication
 
-| Variable / 变量 | Description / 描述 | Required / 必填 | Sensitive / 敏感 |
-|------|------|------|------|
+| Variable | Description | Required | Sensitive |
+|----------|-------------|----------|-----------|
 | `secret_id` | Tencent Cloud API SecretId | ✅ | ✅ |
 | `secret_key` | Tencent Cloud API SecretKey | ✅ | ✅ |
-| `region` | Region, e.g., ap-singapore / 地域 | ✅ | ❌ |
+| `region` | Region, e.g., ap-singapore | ✅ | ❌ |
 
-### Network Configuration | 网络配置
+### Network Configuration
 
-| Variable / 变量 | Description / 描述 | Default / 默认值 |
-|------|------|--------|
-| `vpc_cidr` | VPC CIDR block / VPC 网段 | `10.0.0.0/16` |
-| `subnet_cidrs` | Subnet CIDR list / 子网网段列表 | `["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]` |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `vpc_cidr` | VPC CIDR block | `10.0.0.0/16` |
+| `subnet_cidrs` | Subnet CIDR list | `["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]` |
 
-### AZ Configuration | 可用区配置
+### AZ Configuration
 
-| Variable / 变量 | Description / 描述 | Default / 默认值 |
-|------|------|--------|
-| `availability_zone_mode` | AZ allocation mode / 可用区分配模式 | `single` |
-| `specified_availability_zones` | Specified AZ list / 指定可用区列表 | `[]` |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `availability_zone_mode` | AZ allocation mode | `single` |
+| `specified_availability_zones` | Specified AZ list | `[]` |
 
-**AZ Mode Details / 可用区分配模式详解**:
+**AZ Mode Details**:
 
-| Mode / 模式 | Description / 说明 | Use Case / 适用场景 |
-|------|------|----------|
-| `single` | All instances in one AZ / 所有实例在同一可用区 | Dev/Test / 开发测试 |
-| `round_robin` | Round-robin across AZs / 轮询分布到多个可用区 | **Production (recommended)** / **生产环境推荐** |
-| `random` | Random distribution / 随机分布 | Distributed deployment / 分散部署 |
-| `specified` | Use specified AZs only / 仅使用指定可用区 | Compliance / 合规要求 |
+| Mode | Description | Use Case |
+|------|-------------|----------|
+| `single` | All instances in one AZ | Dev/Test, simple scenarios |
+| `round_robin` | Round-robin across AZs | **Production (recommended)**, HA deployment |
+| `random` | Random distribution | Distributed deployment |
+| `specified` | Use specified AZs only | Precise control, compliance |
 
-### Instance Configuration | 实例配置
+### Instance Configuration
 
-| Variable / 变量 | Description / 描述 | Default / 默认值 | Options / 可选值 |
-|------|------|--------|--------|
-| `instance_count` | Number of instances / 实例数量 | `1` | 1-100 |
-| `os_type` | Operating system / 操作系统 | `centos` | centos, ubuntu |
-| `cpu_core_count` | CPU cores / CPU 核心数 | `2` | 1, 2, 4, 8, 16... |
-| `memory_size` | Memory (GB) / 内存 | `4` | 1, 2, 4, 8, 16... |
-| `instance_charge_type` | Billing mode / 计费模式 | `POSTPAID_BY_HOUR` | POSTPAID_BY_HOUR, PREPAID |
+| Variable | Description | Default | Options |
+|----------|-------------|---------|---------|
+| `instance_count` | Number of instances | `1` | 1-100 |
+| `os_type` | Operating system | `centos` | centos, ubuntu |
+| `cpu_core_count` | CPU cores | `2` | 1, 2, 4, 8, 16... |
+| `memory_size` | Memory (GB) | `4` | 1, 2, 4, 8, 16... |
+| `instance_charge_type` | Billing mode | `POSTPAID_BY_HOUR` | POSTPAID_BY_HOUR, PREPAID |
 
-### Disk Configuration | 磁盘配置
+### Disk Configuration
 
-| Variable / 变量 | Description / 描述 | Default / 默认值 |
-|------|------|--------|
-| `system_disk_type` | System disk type / 系统盘类型 | `CLOUD_PREMIUM` |
-| `system_disk_size` | System disk size (GB) / 系统盘大小 | `50` |
-| `create_data_disk` | Create data disk / 是否创建数据盘 | `false` |
-| `data_disk_size` | Data disk size (GB) / 数据盘大小 | `100` |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `system_disk_type` | System disk type | `CLOUD_PREMIUM` |
+| `system_disk_size` | System disk size (GB) | `50` |
+| `create_data_disk` | Whether to create data disk | `false` |
+| `data_disk_size` | Data disk size (GB) | `100` |
 
-**Disk Type Reference / 磁盘类型说明**:
+**Disk Type Reference**:
 
-| Type / 类型 | Name / 名称 | IOPS | Use Case / 适用场景 |
+| Type | Name | IOPS | Use Case |
 |------|------|------|----------|
-| `CLOUD_PREMIUM` | Premium Cloud Disk / 高性能云硬盘 | Standard / 基础 | Small DB, Web / 中小型数据库 |
-| `CLOUD_SSD` | SSD Cloud Disk / SSD 云硬盘 | High / 高 | Large DB, Core business / 核心业务 |
-| `CLOUD_BSSD` | General SSD / 通用型 SSD | Medium-High / 中高 | General workloads / 通用工作负载 |
-| `CLOUD_HSSD` | Enhanced SSD / 增强型 SSD | Ultra-High / 极高 | High-perf DB, SAP HANA / 高性能数据库 |
+| `CLOUD_PREMIUM` | Premium Cloud Disk | Standard | Small DB, Web servers |
+| `CLOUD_SSD` | SSD Cloud Disk | High | Large DB, core business |
+| `CLOUD_BSSD` | General SSD | Medium-High | General workloads |
+| `CLOUD_HSSD` | Enhanced SSD | Ultra-High | High-perf DB, SAP HANA |
 
 ---
 
-## 📝 Usage Examples | 使用示例
+## 📝 Usage Examples
 
-### Example 1: Single CVM (Minimal Config) | 创建单台 CVM
+### Example 1: Single CVM (Minimal Config)
 
 ```hcl
 # terraform.tfvars
@@ -426,7 +431,7 @@ instance_count    = 1
 instance_password = "YourPassword@123"
 ```
 
-### Example 2: Batch Create 3 CVMs (Single AZ) | 批量创建 3 台 (单可用区)
+### Example 2: Batch Create 3 CVMs (Single AZ)
 
 ```hcl
 # terraform.tfvars
@@ -434,15 +439,15 @@ secret_id  = "your-secret-id"
 secret_key = "your-secret-key"
 region     = "ap-singapore"
 
-instance_count        = 3
+instance_count         = 3
 availability_zone_mode = "single"
-os_type               = "centos"
-cpu_core_count        = 2
-memory_size           = 4
-instance_password     = "YourPassword@123"
+os_type                = "centos"
+cpu_core_count         = 2
+memory_size            = 4
+instance_password      = "YourPassword@123"
 ```
 
-### Example 3: Batch + Multi-AZ (HA) | 批量创建 + 多可用区 (高可用)
+### Example 3: Batch + Multi-AZ Round-Robin (High Availability)
 
 ```hcl
 # terraform.tfvars
@@ -455,7 +460,7 @@ availability_zone_mode = "round_robin"
 instance_password      = "YourPassword@123"
 ```
 
-**Output / 执行后输出**:
+**Sample output**:
 ```
 ============================================
 Tencent Cloud CVM Instances Created!
@@ -474,13 +479,13 @@ Instance List:
 6. demo-cvm-6 | ins-xxx6 | AZ: ap-singapore-3 | Private: 10.0.3.11 | Public: 1.2.3.9
 ============================================
 
-Zone Distribution Stats / 可用区分布统计:
-ap-singapore-1: 2 instances / 2 台
-ap-singapore-2: 2 instances / 2 台
-ap-singapore-3: 2 instances / 2 台
+Zone Distribution Stats:
+ap-singapore-1: 2 instances
+ap-singapore-2: 2 instances
+ap-singapore-3: 2 instances
 ```
 
-### Example 4: Specified AZs | 指定特定可用区
+### Example 4: Specified AZs
 
 ```hcl
 # terraform.tfvars
@@ -494,7 +499,7 @@ specified_availability_zones  = ["ap-guangzhou-3", "ap-guangzhou-6"]
 instance_password             = "YourPassword@123"
 ```
 
-### Example 5: High-Config + Data Disk + EIP + SSH Key | 高配 + 数据盘 + EIP + SSH密钥
+### Example 5: High-Config + Data Disk + EIP + SSH Key
 
 ```hcl
 # terraform.tfvars
@@ -502,7 +507,7 @@ secret_id  = "your-secret-id"
 secret_key = "your-secret-key"
 region     = "ap-beijing"
 
-# 5 high-config instances / 5 台高配实例
+# 5 high-config instances with round-robin AZ
 instance_count         = 5
 availability_zone_mode = "round_robin"
 
@@ -510,33 +515,33 @@ os_type        = "ubuntu"
 cpu_core_count = 4
 memory_size    = 8
 
-# SSD system disk / SSD 系统盘
+# SSD system disk
 system_disk_type = "CLOUD_SSD"
 system_disk_size = 100
 
-# Data disk for each instance / 每台挂载数据盘
+# Data disk for each instance
 create_data_disk  = true
 data_disk_type    = "CLOUD_SSD"
 data_disk_size    = 200
 data_disk_encrypt = true
 
-# Elastic IP (replaces instance public IP) / 弹性 IP
+# Elastic IP (replaces instance public IP)
 allocate_public_ip = false
 create_eip         = true
 eip_bandwidth      = 20
 
-# SSH key login (more secure) / SSH 密钥登录
+# SSH key login (more secure)
 create_key_pair = true
 ssh_public_key  = "ssh-rsa AAAAB3NzaC1yc2EAAA... your-email@example.com"
 
-# Scheduled snapshots / 定时快照
+# Scheduled snapshots
 create_snapshot_policy   = true
-snapshot_repeat_weekdays = [1, 3, 5]  # Mon, Wed, Fri / 周一、三、五
+snapshot_repeat_weekdays = [1, 3, 5]  # Mon, Wed, Fri
 snapshot_repeat_hours    = [3]        # 3:00 AM
-snapshot_retention_days  = 7          # Retain 7 days / 保留7天
+snapshot_retention_days  = 7          # Retain for 7 days
 ```
 
-### Example 6: Subscription Billing | 包年包月批量创建
+### Example 6: Subscription Billing (Batch)
 
 ```hcl
 # terraform.tfvars
@@ -546,56 +551,54 @@ region     = "ap-shanghai"
 
 instance_count = 10
 
-# Subscription billing / 包年包月计费
+# Subscription billing
 instance_charge_type = "PREPAID"
-prepaid_period       = 1                          # 1 month / 1个月
-prepaid_renew_flag   = "NOTIFY_AND_AUTO_RENEW"    # Auto-renew / 自动续费
+prepaid_period       = 1                          # 1 month
+prepaid_renew_flag   = "NOTIFY_AND_AUTO_RENEW"    # Auto-renew
 
 instance_password = "YourPassword@123"
 ```
 
 ---
 
-## 🔐 Security Best Practices | 安全建议
+## 🔐 Security Best Practices
 
-### 1. Protect Sensitive Data | 保护敏感信息
+### 1. Protect Sensitive Data
 
 ```bash
-# Add sensitive files to .gitignore / 将敏感文件添加到 .gitignore
+# Add sensitive files to .gitignore
 echo "terraform.tfvars" >> .gitignore
 echo "*.tfstate*" >> .gitignore
 echo ".terraform/" >> .gitignore
 ```
 
-### 2. Use Environment Variables | 使用环境变量
+### 2. Use Environment Variables
 
 ```bash
-# Set env vars (recommended) / 设置环境变量（推荐）
+# Set environment variables (recommended)
 export TF_VAR_secret_id="your-secret-id"
 export TF_VAR_secret_key="your-secret-key"
 export TF_VAR_instance_password="YourPassword@123"
 
-# Terraform will read them automatically / 执行命令时自动读取
+# Terraform reads them automatically
 terraform apply
 ```
 
-### 3. Use Tencent Cloud CAM Sub-Account | 使用 CAM 子账号
+### 3. Use Tencent Cloud CAM Sub-Account
 
 Create a dedicated sub-account for Terraform with minimal permissions:
 
-为 Terraform 创建专用子账号，仅授予必要权限：
-
 ```
-# Recommended policies / 推荐权限策略
-- QcloudCVMFullAccess       # CVM full access / CVM 完全访问
-- QcloudVPCFullAccess       # VPC full access / VPC 完全访问
-- QcloudCBSFullAccess       # CBS full access / 云硬盘完全访问
+# Recommended policies
+- QcloudCVMFullAccess       # CVM full access
+- QcloudVPCFullAccess       # VPC full access
+- QcloudCBSFullAccess       # CBS full access
 ```
 
-### 4. Enable Remote State Storage | 启用远程状态存储
+### 4. Enable Remote State Storage
 
 ```hcl
-# Add backend config in main.tf / 在 main.tf 中添加后端配置
+# Add backend config in main.tf
 terraform {
   backend "cos" {
     region  = "ap-guangzhou"
@@ -608,86 +611,86 @@ terraform {
 
 ---
 
-## 📚 Common Commands | 常用命令
+## 📚 Common Commands
 
-### Basic Commands | 基础命令
+### Basic Commands
 
 ```bash
-# Format code / 格式化代码
+# Format code
 terraform fmt
 
-# Validate syntax / 验证配置语法
+# Validate syntax
 terraform validate
 
-# View current state / 查看当前状态
+# View current state
 terraform show
 
-# Refresh state (sync with cloud) / 刷新状态（同步云上状态）
+# Refresh state (sync with cloud)
 terraform refresh
 ```
 
-### Output Commands | 输出查看命令
+### Output Commands
 
 ```bash
-# View all outputs / 查看所有输出
+# View all outputs
 terraform output
 
-# Formatted summary / 格式化汇总
+# Formatted summary
 terraform output quick_view
 
-# All public IPs / 所有公网IP
+# All public IPs
 terraform output public_ips
 
-# Instance details / 实例详情
+# Instance details
 terraform output instances_summary
 
-# AZ distribution / 可用区分布
+# AZ distribution
 terraform output zone_distribution_stats
 
-# SSH commands / SSH连接命令
+# SSH commands
 terraform output ssh_connection_commands
 ```
 
-### Resource Management | 资源管理命令
+### Resource Management
 
 ```bash
-# Create specific resource only / 只创建特定资源
+# Create specific resource only
 terraform apply -target=tencentcloud_instance.demo_cvm
 
-# Destroy only the 3rd instance / 只销毁第3台实例
+# Destroy only the 3rd instance (0-indexed)
 terraform destroy -target=tencentcloud_instance.demo_cvm[2]
 
-# Import existing resource / 导入已有资源
+# Import existing resource
 terraform import tencentcloud_instance.demo_cvm[0] ins-xxxxxx
 
-# Remove from state without deleting / 移除资源但不删除
+# Remove from state without deleting
 terraform state rm tencentcloud_instance.demo_cvm[0]
 ```
 
 ---
 
-## ❓ FAQ | 常见问题
+## ❓ FAQ
 
-### Q1: How to change the number of instances? | 如何修改实例数量？
+### Q1: How to change the number of instances?
 
 Modify `instance_count` and run `terraform apply`:
-- **Increase**: New instances will be created / 增加数量：会创建新实例
-- **Decrease**: Extra instances will be destroyed (from the last one) / 减少数量：会销毁多余实例
+- **Increase**: New instances will be created
+- **Decrease**: Extra instances will be destroyed (from the last one)
 
-### Q2: How are instance names kept unique in batch creation? | 批量创建时如何确保名称不重复？
+### Q2: How are instance names kept unique in batch creation?
 
-Names are automatically indexed / 程序自动添加序号：
-- Single instance / 单台: `demo-cvm`
-- Multiple / 多台: `demo-cvm-1`, `demo-cvm-2`, `demo-cvm-3` ...
+Names are automatically indexed:
+- Single instance: `demo-cvm`
+- Multiple: `demo-cvm-1`, `demo-cvm-2`, `demo-cvm-3` ...
 
-### Q3: How to destroy only some instances? | 如何只销毁部分实例？
+### Q3: How to destroy only some instances?
 
 ```bash
-# Destroy the 3rd instance (0-indexed) / 销毁第3台实例（索引从0开始）
+# Destroy the 3rd instance (0-indexed)
 terraform destroy -target=tencentcloud_instance.demo_cvm[2]
 ```
 
-### Q4: How to check available AZs in a region? | 如何查看某个地域有哪些可用区？
+### Q4: How to check available AZs in a region?
 
 ```bash
 terraform plan
@@ -698,18 +701,14 @@ terraform output all_availability_zones
 
 This is a Provider version compatibility issue. The code already handles this. If the error persists, make sure you're using the latest code.
 
-这是 Provider 版本兼容问题，代码已处理。如仍报错，请确保使用最新代码。
-
-### Q6: How to switch OS? | 如何切换操作系统？
+### Q6: How to switch the operating system?
 
 ```hcl
 os_type = "ubuntu"  # or "centos"
 ```
-**Warning**: This will **recreate instances** and data will be lost!
+> **Warning**: This will **recreate instances** and data will be lost!
 
-**注意**：修改后会**重建实例**，数据会丢失！
-
-### Q7: How to set custom init scripts? | 如何设置自定义初始化脚本？
+### Q7: How to set custom init scripts?
 
 ```hcl
 user_data = <<-EOF
@@ -723,24 +722,22 @@ EOF
 
 ---
 
-## 🔗 Links | 相关链接
+## 🔗 Links
 
 - [Tencent Cloud Terraform Provider Docs](https://registry.terraform.io/providers/tencentcloudstack/tencentcloud/latest/docs)
-- [Tencent Cloud CVM Product Docs / 腾讯云 CVM 产品文档](https://cloud.tencent.com/document/product/213)
-- [Tencent Cloud Regions and AZs / 腾讯云地域和可用区](https://cloud.tencent.com/document/product/213/6091)
+- [Tencent Cloud CVM Product Docs](https://cloud.tencent.com/document/product/213)
+- [Tencent Cloud Regions and AZs](https://cloud.tencent.com/document/product/213/6091)
 - [Terraform Official Docs](https://www.terraform.io/docs)
 - [Terraform Best Practices](https://www.terraform.io/docs/cloud/guides/recommended-practices)
 
 ---
 
-## 📄 License | 许可证
+## 📄 License
 
 MIT License
 
 ---
 
-## 📞 Support | 支持
+## 📞 Support
 
 For any issues, please contact Tencent Cloud technical support or submit a ticket.
-
-如有问题，请联系腾讯云技术支持或提交工单。
