@@ -1,10 +1,11 @@
 # =============================================================================
-# 腾讯云 CVM 演示 Terraform 配置
-# 功能: 创建完整的云服务器环境，包括 VPC、子网、安全组和 CVM 实例
+# Tencent Cloud CVM Demo - Terraform Configuration
+# Purpose: Create a complete cloud server environment including VPC, Subnets,
+#          Security Groups, and CVM Instances
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Terraform 配置和 Provider 设置
+# Terraform Configuration and Provider Setup
 # -----------------------------------------------------------------------------
 terraform {
   required_version = ">= 1.0.0"
@@ -17,7 +18,7 @@ terraform {
   }
 }
 
-# 配置腾讯云 Provider
+# Configure Tencent Cloud Provider
 provider "tencentcloud" {
   secret_id  = var.secret_id
   secret_key = var.secret_key
@@ -25,55 +26,55 @@ provider "tencentcloud" {
 }
 
 # -----------------------------------------------------------------------------
-# 数据源 - 获取可用区和镜像信息
+# Data Sources - Retrieve Availability Zones and Image Information
 # -----------------------------------------------------------------------------
 
-# 获取可用区列表
+# Get availability zone list
 data "tencentcloud_availability_zones_by_product" "zones" {
   product = "cvm"
 }
 
-# 本地变量 - 计算可用区分配
+# Local Variables - Compute availability zone allocation
 locals {
-  # 获取所有可用区名称
+  # Get all availability zone names
   all_zones = data.tencentcloud_availability_zones_by_product.zones.zones[*].name
   
-  # 确定使用的可用区列表
+  # Determine the effective availability zone list
   effective_zones = length(var.specified_availability_zones) > 0 ? var.specified_availability_zones : local.all_zones
   
-  # 可用区数量
+  # Number of availability zones
   zone_count = length(local.effective_zones)
   
-  # 为每个实例分配可用区
+  # Assign availability zone for each instance
   instance_zones = [
     for i in range(var.instance_count) : 
     var.availability_zone_mode == "single" ? local.effective_zones[0] :
     var.availability_zone_mode == "round_robin" ? local.effective_zones[i % local.zone_count] :
-    var.availability_zone_mode == "random" ? local.effective_zones[i % local.zone_count] :  # random 用轮询模拟，实际部署时效果类似
+    var.availability_zone_mode == "random" ? local.effective_zones[i % local.zone_count] :  # random simulated via round_robin, similar effect in practice
     var.availability_zone_mode == "specified" ? local.effective_zones[i % local.zone_count] :
     local.effective_zones[0]
   ]
   
-  # 获取实际使用的可用区（去重）
+  # Get actually used availability zones (deduplicated)
   used_zones = distinct(local.instance_zones)
   
-  # 为每个使用的可用区创建子网映射
+  # Create subnet mapping for each used availability zone
   zone_to_subnet_index = { for i, zone in local.used_zones : zone => i }
 }
 
-# 获取 CVM 镜像列表 (CentOS 7.9)
+# Get CVM image list (CentOS 7.9)
 data "tencentcloud_images" "centos" {
   image_type = ["PUBLIC_IMAGE"]
   os_name    = "centos 7.9"
 }
 
-# 获取 CVM 镜像列表 (Ubuntu 22.04)
+# Get CVM image list (Ubuntu 22.04)
 data "tencentcloud_images" "ubuntu" {
   image_type = ["PUBLIC_IMAGE"]
   os_name    = "ubuntu 22.04"
 }
 
-# 为每个可用区获取实例规格
+# Get instance types for each availability zone
 data "tencentcloud_instance_types" "recommended" {
   for_each          = toset(local.used_zones)
   cpu_core_count    = var.cpu_core_count
@@ -82,10 +83,10 @@ data "tencentcloud_instance_types" "recommended" {
 }
 
 # -----------------------------------------------------------------------------
-# VPC 网络资源
+# VPC Network Resources
 # -----------------------------------------------------------------------------
 
-# 创建 VPC
+# Create VPC
 resource "tencentcloud_vpc" "demo_vpc" {
   name         = "${var.project_name}-vpc"
   cidr_block   = var.vpc_cidr
@@ -94,7 +95,7 @@ resource "tencentcloud_vpc" "demo_vpc" {
   tags = var.common_tags
 }
 
-# 为每个使用的可用区创建子网
+# Create a subnet for each used availability zone
 resource "tencentcloud_subnet" "demo_subnet" {
   for_each          = toset(local.used_zones)
   name              = "${var.project_name}-subnet-${each.value}"
@@ -109,10 +110,10 @@ resource "tencentcloud_subnet" "demo_subnet" {
 }
 
 # -----------------------------------------------------------------------------
-# 安全组配置
+# Security Group Configuration
 # -----------------------------------------------------------------------------
 
-# 创建安全组
+# Create Security Group
 resource "tencentcloud_security_group" "demo_sg" {
   name        = "${var.project_name}-sg"
   description = "Demo security group for CVM instances"
@@ -120,11 +121,11 @@ resource "tencentcloud_security_group" "demo_sg" {
   tags = var.common_tags
 }
 
-# 安全组规则集
+# Security Group Rule Set
 resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
   security_group_id = tencentcloud_security_group.demo_sg.id
 
-  # 入站规则 - 允许 SSH 访问
+  # Ingress - Allow SSH access
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -133,7 +134,7 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
     description = "Allow SSH"
   }
 
-  # 入站规则 - 允许 HTTP 访问
+  # Ingress - Allow HTTP access
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -142,7 +143,7 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
     description = "Allow HTTP"
   }
 
-  # 入站规则 - 允许 HTTPS 访问
+  # Ingress - Allow HTTPS access
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -151,7 +152,7 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
     description = "Allow HTTPS"
   }
 
-  # 入站规则 - 允许 ICMP (ping)
+  # Ingress - Allow ICMP (ping)
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -159,7 +160,7 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
     description = "Allow ICMP ping"
   }
 
-  # 入站规则 - 允许自定义端口 (如应用端口)
+  # Ingress - Allow custom ports (e.g., application ports)
   ingress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -168,7 +169,7 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
     description = "Allow custom app ports"
   }
 
-  # 出站规则 - 允许所有出站流量
+  # Egress - Allow all outbound traffic
   egress {
     action      = "ACCEPT"
     cidr_block  = "0.0.0.0/0"
@@ -179,10 +180,10 @@ resource "tencentcloud_security_group_rule_set" "demo_sg_rules" {
 }
 
 # -----------------------------------------------------------------------------
-# SSH 密钥对 (可选)
+# SSH Key Pair (Optional)
 # -----------------------------------------------------------------------------
 
-# 创建 SSH 密钥对
+# Create SSH Key Pair
 resource "tencentcloud_key_pair" "demo_key" {
   count      = var.create_key_pair ? 1 : 0
   key_name   = "${var.project_name}-key"
@@ -192,10 +193,10 @@ resource "tencentcloud_key_pair" "demo_key" {
 }
 
 # -----------------------------------------------------------------------------
-# 云硬盘 (系统盘之外的数据盘)
+# Cloud Block Storage (Data Disks beyond System Disk)
 # -----------------------------------------------------------------------------
 
-# 创建数据盘 (可选) - 为每个实例创建独立数据盘，与实例同可用区
+# Create data disk (optional) - one independent data disk per instance, same AZ as instance
 resource "tencentcloud_cbs_storage" "demo_data_disk" {
   count             = var.create_data_disk ? var.instance_count : 0
   storage_name      = "${var.project_name}-data-disk-${count.index + 1}"
@@ -211,10 +212,10 @@ resource "tencentcloud_cbs_storage" "demo_data_disk" {
 }
 
 # -----------------------------------------------------------------------------
-# CVM 实例 (支持批量创建，支持多可用区)
+# CVM Instances (Batch Creation Supported, Multi-AZ Supported)
 # -----------------------------------------------------------------------------
 
-# 批量创建 CVM 实例
+# Batch create CVM instances
 resource "tencentcloud_instance" "demo_cvm" {
   count                      = var.instance_count
   instance_name              = var.instance_count > 1 ? "${var.project_name}-cvm-${count.index + 1}" : "${var.project_name}-cvm"
@@ -225,31 +226,31 @@ resource "tencentcloud_instance" "demo_cvm" {
   instance_charge_type_prepaid_period = var.instance_charge_type == "PREPAID" ? var.prepaid_period : null
   instance_charge_type_prepaid_renew_flag = var.instance_charge_type == "PREPAID" ? var.prepaid_renew_flag : null
 
-  # 网络配置 - 使用对应可用区的子网
+  # Network configuration - use subnet in the corresponding AZ
   vpc_id                     = tencentcloud_vpc.demo_vpc.id
   subnet_id                  = tencentcloud_subnet.demo_subnet[local.instance_zones[count.index]].id
   allocate_public_ip         = var.allocate_public_ip
   internet_max_bandwidth_out = var.allocate_public_ip ? var.internet_max_bandwidth_out : null
   internet_charge_type       = var.allocate_public_ip ? var.internet_charge_type : null
 
-  # 安全组
+  # Security Groups
   orderly_security_groups    = [tencentcloud_security_group.demo_sg.id]
 
-  # 系统盘配置
+  # System Disk Configuration
   system_disk_type           = var.system_disk_type
   system_disk_size           = var.system_disk_size
 
-  # 登录设置
+  # Login Settings
   key_ids                    = var.create_key_pair ? [tencentcloud_key_pair.demo_key[0].id] : null
   password                   = var.create_key_pair ? null : var.instance_password
 
-  # 主机名 - 批量创建时添加序号
+  # Hostname - append index for batch creation
   hostname                   = var.instance_count > 1 ? "${var.hostname}-${count.index + 1}" : var.hostname
 
-  # 用户数据 (cloud-init 脚本)
+  # User Data (cloud-init script)
   user_data                  = var.user_data != "" ? base64encode(var.user_data) : null
 
-  # 其他配置
+  # Other Configuration
   project_id                 = var.project_id
   disable_security_service   = var.disable_security_service
   disable_monitor_service    = var.disable_monitor_service
@@ -262,13 +263,13 @@ resource "tencentcloud_instance" "demo_cvm" {
 
   lifecycle {
     ignore_changes = [
-      # 忽略密码变更，避免每次 apply 都触发重建
+      # Ignore password changes to prevent recreation on every apply
       password,
     ]
   }
 }
 
-# 挂载数据盘到 CVM
+# Attach data disk to CVM
 resource "tencentcloud_cbs_storage_attachment" "demo_attachment" {
   count       = var.create_data_disk ? var.instance_count : 0
   storage_id  = tencentcloud_cbs_storage.demo_data_disk[count.index].id
@@ -276,10 +277,10 @@ resource "tencentcloud_cbs_storage_attachment" "demo_attachment" {
 }
 
 # -----------------------------------------------------------------------------
-# 弹性公网 IP (可选，替代实例自带公网IP)
+# Elastic IP (Optional, alternative to instance's built-in public IP)
 # -----------------------------------------------------------------------------
 
-# 创建 EIP - 为每个实例创建独立 EIP
+# Create EIP - one independent EIP per instance
 resource "tencentcloud_eip" "demo_eip" {
   count                      = var.create_eip ? var.instance_count : 0
   name                       = var.instance_count > 1 ? "${var.project_name}-eip-${count.index + 1}" : "${var.project_name}-eip"
@@ -291,7 +292,7 @@ resource "tencentcloud_eip" "demo_eip" {
   })
 }
 
-# 绑定 EIP 到 CVM
+# Bind EIP to CVM
 resource "tencentcloud_eip_association" "demo_eip_bindding" {
   count       = var.create_eip ? var.instance_count : 0
   eip_id      = tencentcloud_eip.demo_eip[count.index].id
@@ -299,10 +300,10 @@ resource "tencentcloud_eip_association" "demo_eip_bindding" {
 }
 
 # -----------------------------------------------------------------------------
-# 定时快照策略 (可选)
+# Scheduled Snapshot Policy (Optional)
 # -----------------------------------------------------------------------------
 
-# 创建定时快照策略
+# Create scheduled snapshot policy
 resource "tencentcloud_cbs_snapshot_policy" "demo_snapshot_policy" {
   count             = var.create_snapshot_policy ? 1 : 0
   snapshot_policy_name = "${var.project_name}-snapshot-policy"
@@ -311,7 +312,7 @@ resource "tencentcloud_cbs_snapshot_policy" "demo_snapshot_policy" {
   retention_days    = var.snapshot_retention_days
 }
 
-# 关联快照策略到所有实例的系统盘
+# Attach snapshot policy to all instances' system disks
 resource "tencentcloud_cbs_snapshot_policy_attachment" "demo_policy_attachment" {
   count              = var.create_snapshot_policy ? var.instance_count : 0
   storage_id         = tencentcloud_instance.demo_cvm[count.index].system_disk_id

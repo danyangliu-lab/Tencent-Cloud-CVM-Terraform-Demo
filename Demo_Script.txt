@@ -1,0 +1,213 @@
+================================================================================
+  Tencent Cloud CVM - Terraform Demo Presentation Script
+================================================================================
+
+Hello everyone, today I'll be demonstrating a Terraform-based automated 
+deployment project for Tencent Cloud CVM. The core concept behind this project 
+is Infrastructure as Code (IaC) — defining, managing, and deploying cloud 
+resources through code, rather than manually clicking through the console.
+
+
+================================================================================
+  1. Why Terraform?
+================================================================================
+
+In traditional operations, we manually create VPCs, subnets, security groups, 
+and CVM instances through the Tencent Cloud console. This approach has several 
+obvious pain points:
+
+  - Repetitive work: Every new environment requires the same manual steps
+  - Error-prone: Human operations inevitably lead to misconfigurations, 
+    such as forgetting to open a specific port
+  - Hard to replicate: Deploying the same environment in another region 
+    means starting from scratch
+  - No version control: Configuration changes are not tracked, making 
+    troubleshooting difficult
+
+With Terraform, all these problems are solved. Everything is defined in code — 
+one-click deployment, one-click teardown, repeatable, version-controlled, 
+and auditable.
+
+
+================================================================================
+  2. Architecture Overview
+================================================================================
+
+Let's take a look at the cloud resources this project creates:
+
+  Tencent Cloud Account
+   └── VPC (Virtual Private Cloud, 10.0.0.0/16)
+        ├── Subnets (one per availability zone, multi-AZ supported)
+        ├── Security Group
+        │    ├── SSH (Port 22)
+        │    ├── HTTP (Port 80)
+        │    ├── HTTPS (Port 443)
+        │    ├── ICMP (Ping)
+        │    └── Custom App Ports (8080-8090)
+        └── CVM Instances (batch creation supported)
+             ├── System Disk
+             ├── Data Disk (optional)
+             ├── Public IP / Elastic IP (optional)
+             ├── SSH Key / Password Authentication
+             └── Cloud-Init Initialization Script
+
+As you can see, this is a complete, production-ready infrastructure setup.
+
+
+================================================================================
+  3. Project Structure
+================================================================================
+
+The entire project consists of just 5 core files, keeping it very clean:
+
+  +---------------------------+------------------------------------------------+
+  | File                      | Purpose                                        |
+  +---------------------------+------------------------------------------------+
+  | main.tf                   | Main config - defines all resources to create   |
+  | variables.tf              | Variable definitions - all configurable params  |
+  | outputs.tf                | Output definitions - shows key info after deploy|
+  | terraform.tfvars.example  | Config template - copy and fill in actual values|
+  | .gitignore                | Git ignore - prevents sensitive data from leaks |
+  +---------------------------+------------------------------------------------+
+
+The benefit of this layered design is that business logic and configuration 
+parameters are completely separated. DevOps engineers maintain the logic in 
+main.tf, while end users only need to modify parameter values in 
+terraform.tfvars, significantly lowering the barrier to entry.
+
+
+================================================================================
+  4. Key Feature Highlights
+================================================================================
+
+4.1 Batch CVM Creation
+----------------------
+
+We only need to change a single parameter to create multiple CVMs at once:
+
+    instance_count = 5    # Create 5 instances with one click
+
+Each instance is automatically named demo-cvm-1, demo-cvm-2, and so on. 
+Corresponding data disks and EIPs are also created automatically based on 
+the count.
+
+
+4.2 Multi-Availability Zone Distribution
+-----------------------------------------
+
+This is an extremely practical feature. We provide 4 availability zone 
+allocation strategies:
+
+  - single:      All instances in one AZ — ideal for dev/test environments
+  - round_robin: Evenly distributed across AZs — e.g., 5 instances across 
+                 3 AZs results in AZ1 -> AZ2 -> AZ3 -> AZ1 -> AZ2
+  - random:      Randomly distributed — suitable for large-scale deployments
+  - specified:   Use a specific list of availability zones
+
+For example, if a customer requires a high-availability deployment, they 
+simply configure:
+
+    instance_count         = 6
+    availability_zone_mode = "round_robin"
+
+The 6 CVM instances will be automatically and evenly distributed across 
+all availability zones, achieving cross-AZ disaster recovery.
+
+
+4.3 Flexible Optional Resources
+--------------------------------
+
+Many resources are designed as optional, controlled by boolean variables:
+
+    create_data_disk       = true/false   # Attach a data disk?
+    create_eip             = true/false   # Use Elastic IP?
+    create_key_pair        = true/false   # Use SSH key authentication?
+    create_snapshot_policy = true/false   # Enable scheduled snapshots?
+
+Customers can toggle features on and off as needed without modifying 
+the code logic.
+
+
+4.4 Rich Output Information
+----------------------------
+
+After deployment, Terraform automatically outputs all critical information, 
+including:
+
+  - Instance ID, name, public IP, private IP, and availability zone 
+    for each instance
+  - Ready-to-use SSH connection commands
+  - Instance distribution statistics per availability zone
+  - A complete resource summary
+
+Operations staff no longer need to search through the console one by one — 
+all information is presented at a glance.
+
+
+================================================================================
+  5. Live Demo - Deployment Workflow
+================================================================================
+
+The entire deployment process requires only 3 commands:
+
+    # Step 1: Initialize - download the Tencent Cloud Provider plugin
+    terraform init
+
+    # Step 2: Preview - review resources to be created (no actual changes)
+    terraform plan
+
+    # Step 3: Deploy - execute the deployment
+    terraform apply
+
+The "terraform plan" step is crucial — it lists all pending changes, 
+including which resources will be CREATED, which attributes will be MODIFIED, 
+and which objects will be DELETED. This gives you a chance to review 
+everything before execution. After confirming, type "yes" to proceed.
+
+If you need to tear down all resources later, just run:
+
+    terraform destroy
+
+All resources created by this code will be completely cleaned up, ensuring 
+no forgotten resources incur unexpected costs.
+
+
+================================================================================
+  6. Security Considerations
+================================================================================
+
+We have incorporated the following security measures into this project:
+
+  1. Credential Separation: API keys are stored in terraform.tfvars, 
+     which is excluded from the repository via .gitignore
+
+  2. Variable Encryption: Both secret_id and secret_key are marked as 
+     sensitive = true, so Terraform automatically redacts them in logs
+
+  3. Minimal Security Group: Only necessary ports are opened 
+     (SSH, HTTP, HTTPS), rather than allowing all traffic
+
+  4. Input Validation: Critical parameters are validated through 
+     Terraform's validation rules for compliance
+
+
+================================================================================
+  7. Summary
+================================================================================
+
+The value of this Terraform project can be summarized as:
+
+  - Efficiency:      From 30 minutes of manual operations to 3 minutes 
+                     of automated deployment
+  - Consistency:     No matter how many times you deploy or in which region, 
+                     the environment configuration is identical
+  - Traceability:    All changes are managed through Git — who changed what 
+                     and when is crystal clear
+  - Extensibility:   Need to add new features (like load balancers or 
+                     databases)? Simply append resource definitions in code
+
+This is the power of Infrastructure as Code.
+
+Thank you for your attention!
+
+================================================================================
